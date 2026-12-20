@@ -1,0 +1,16 @@
+scenariu,punct,sosire_h,ora_UTC,varf_ug_L_per_kg,durata_unda_h
+rapid,Sava - Makiš/Ada Ciganlija (prize Belgrad),4.8,07.5 (+0 zile),0.0416,4.9
+rapid,Confluența Sava-Dunăre (Belgrad),8.7,11.3 (+0 zile),0.0124,6.6
+rapid,Dunăre - Pančevo,16.6,19.2 (+0 zile),0.005,16.3
+rapid,Dunăre - Smederevo,35.3,14.0 (+1 zile),0.0029,28.1
+rapid,Dunăre - Baziaș (intrare în România),55.6,10.3 (+2 zile),0.0022,36.8
+central,Sava - Makiš/Ada Ciganlija (prize Belgrad),9.3,11.9 (+0 zile),0.0228,9.0
+central,Confluența Sava-Dunăre (Belgrad),14.8,17.5 (+0 zile),0.0072,11.4
+central,Dunăre - Pančevo,27.2,05.8 (+1 zile),0.0029,28.3
+central,Dunăre - Smederevo,56.5,11.1 (+2 zile),0.0017,49.0
+central,Dunăre - Baziaș (intrare în România),88.1,18.8 (+3 zile),0.0013,64.3
+lent,Sava - Makiš/Ada Ciganlija (prize Belgrad),15.8,18.4 (+0 zile),0.0139,14.8
+lent,Confluența Sava-Dunăre (Belgrad),23.3,02.0 (+1 zile),0.0046,18.0
+lent,Dunăre - Pančevo,41.1,19.8 (+1 zile),0.0018,44.7
+lent,Dunăre - Smederevo,83.3,14.0 (+3 zile),0.0011,77.3
+lent,Dunăre - Baziaș (intrare în România),128.9,11.5 (+5 zile),0.0008,101.4
