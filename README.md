@@ -72,4 +72,10 @@ Scenarios use environment variables, run from `output/`: `Q0` (MW, default 200),
 - Weather: [Open-Meteo](https://open-meteo.com/) Historical Forecast API
 - River discharge: [GloFAS](https://www.globalfloods.eu/) (Copernicus Emergency Management Service), via the Open-Meteo Flood API
 
+## License
+
+- **Code** (`src/`, `make_video.sh`): [MIT](LICENSE). Free to use, modify and share, with the copyright notice kept.
+- **Input data** keeps its original terms: Open-Meteo data is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit "Weather data by Open-Meteo.com"); GloFAS data is from the Copernicus Emergency Management Service and is subject to Copernicus terms of use.
+- **Results and media** (`results/`, `media/`) are covered by the same MIT license; please credit this repository and keep the "simulation, not measurements" notice.
+
 In memory of the victims of this tragedy.
