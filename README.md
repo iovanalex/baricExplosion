@@ -16,7 +16,10 @@ An independent numerical simulation of how smoke and pollutants spread through t
 | `src/render.py`, `src/intro.py` | Animated heat-map video (English) |
 | `src/met.py` | Hourly weather series at the plant (Open-Meteo), as used |
 | `src/fetch_data.py` | Re-downloads the input data from Open-Meteo / GloFAS |
+| `src/fetch_sepa.py` | Downloads hourly air-quality data from the Serbian SEPA open-data API |
+| `src/compare_stations.py` | Compares model runs with the station data (timing / pattern check, no inversion) |
 | `data/grid_met.npz` | Regional weather grid used in the published run |
+| `data/sepa_hourly_2026-12-09_to_17.csv`, `data/sepa_stations.csv` | Archived hourly station data (11 SEPA stations, 9–17 Dec 2026) |
 | `results/` | Outputs of the published (central) run |
 | `media/` | Published video and thumbnail |
 | `make_video.sh` | Full pipeline: model → river → video |
@@ -47,11 +50,24 @@ An independent numerical simulation of how smoke and pollutants spread through t
 - **A stronger fire puts less smoke on the ground nearby but spreads it farther.** The peak near the plant falls from 1.0 to 0.28 µg/m³ per tonne between 50 and 800 MW; the overall shape stays similar (correlation 0.98–0.99).
 - **River**, per tonne discharged: ~6.5 µg/L at Makiš (Belgrade's water intakes) after ~12 h; ~2.4 µg/L at the confluence; ~1.1 µg/L at Baziaș after ~4 days. In reality the pollution stays along the right (Serbian) bank, where values can be ~2× the cross-section mean.
 
-Result files in `results/`: `receptors_timeseries.csv` (ground concentration every 10 min at 14 towns, per tonne), `plume_rise.csv`, `explosion_cloud_trajectory.csv`, `mass_balance.json`, `river_analytic.csv`.
+Result files in `results/`: `receptors_timeseries.csv` (ground concentration every 10 min at the 11 SEPA stations plus Umka, Mladenovac and Timișoara, per tonne), `station_comparison.csv`, `plume_rise.csv`, `explosion_cloud_trajectory.csv`, `mass_balance.json`, `river_analytic.csv`.
+
+## Station data and comparison with the model
+
+**Data.** These are hourly, preliminary (not validated) measurements from 11 automatic stations of the Serbian Environmental Protection Agency: Surčin, Barajevo, the three Obrenovac stations, Lazarevac, Novi Beograd, Stari grad, Zemun Ugrinovačka, Pančevo and Smederevo. They cover PM10, PM2.5, CO, NO, NO2, SO2 and O3, plus benzene at some stations, from 9 to 17 December 2026. The source is the SEPA open-data API (listed on data.gov.rs), which keeps only the last 30 days, so a copy is archived in `data/`. Values are rounded: µg/m³ to integers, CO to 0.01 mg/m³ and benzene to 0.1 µg/m³. Re-run `src/fetch_sepa.py` before about 8 January 2027 to get full precision. The measurements near the plant by the Belgrade Institute of Public Health (formaldehyde, benzene, acrolein) are not published as data.
+
+**Comparison** (`src/compare_stations.py`, results in `results/station_comparison.csv`). The observed signal is each station's hourly value minus its 25-hour running median. The test is whether the model puts the plume at a station in the hours when the station rises above its own background. This is a timing check, not an inversion.
+
+- **Barajevo:** the model's first-morning fumigation (12 Dec, ~09:00 local) coincides with a PM2.5 and CO rise at the station (~10:00).
+- **Evening peaks are mostly winter background.** Evening peaks at Surčin, Zemun and Obrenovac on 12 Dec looked like a plume, but evenings before the explosion were as polluted or worse (Zemun PM2.5 152 µg/m³ on 9 Dec). Similarly, the high values on the evening of 15 Dec appear at almost every station, including those far from the plume.
+- **A cold smoke fraction helps.** Releasing part of the fire smoke low, with no buoyant rise (smouldering), improves the agreement. The mean rank correlation between model and observed anomaly rises from 0.14 to 0.28–0.29 for PM2.5 and from 0.11 to 0.24–0.26 for CO with a 10–30 % cold fraction. The agreement stays weak overall, because winter heating dominates the station signal.
+- **Widening the plume does not help.** Adding a wind-direction uncertainty spread (σy ≥ 0.25 × distance) made the agreement worse.
+
+Model options (environment variables): `FLOW` is the cold smouldering fraction released at 15 m with no plume rise (default 0, as in the published video). `SIGTH` is the extra horizontal spread as a fraction of the distance travelled (default 0).
 
 ## Limitations
 
-- The emitted masses are unknown, so all values are per tonne. They can be calibrated against hourly station data (e.g. Surčin, Barajevo): Q = (C_measured − background) / C_model.
+- The emitted masses are unknown, so all values are per tonne. In principle they could be calibrated against the station data: Q = (C_measured − background) / C_model. In practice the winter heating background makes this very uncertain (see above).
 - The weather grid is ~50 km, so local terrain (e.g. the Sava valley) is not resolved. Beyond ~250 km east and ~180 km south the model uses the winds at the grid edge, so long-range tracks are only indicative.
 - Gaussian models usually underestimate stagnation in calm conditions.
 - There is no particle microphysics (coagulation, hygroscopic growth, pyrocumulus) and no chemistry.
@@ -75,7 +91,7 @@ Scenarios use environment variables, run from `output/`: `Q0` (MW, default 200),
 ## License
 
 - **Code** (`src/`, `make_video.sh`): [MIT](LICENSE). Free to use, modify and share, with the copyright notice kept.
-- **Input data** keeps its original terms: Open-Meteo data is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit "Weather data by Open-Meteo.com"); GloFAS data is from the Copernicus Emergency Management Service and is subject to Copernicus terms of use.
+- **Input data** keeps its original terms: SEPA station data is open data under the Serbian e-Government Act (CC BY-equivalent); Open-Meteo data is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit "Weather data by Open-Meteo.com"); GloFAS data is from the Copernicus Emergency Management Service and is subject to Copernicus terms of use.
 - **Results and media** (`results/`, `media/`) are covered by the same MIT license; please credit this repository and keep the "simulation, not measurements" notice.
 
 In memory of the victims of this tragedy.

@@ -12,7 +12,7 @@ import numpy as np, os, json, csv, pickle
 from met import *
 T925=[-0.9,-0.7,-0.4,-0.2,-0.1,-0.1,-0.1,-0.2,-0.4,-0.5,-0.5,-0.5,-0.5,-0.4,-0.2,-0.1,-0.2,-0.3,-0.5,-0.8,-0.9,-1.0,-1.0,-1.0,-0.9,-0.7,-0.2,0.1,0.5,1.0,1.3,1.5,1.6,1.8,1.9,2.0,2.3,2.8,3.5,4.2,4.7,5.3,5.7,5.9,6.1,6.1,6.1,6.1,5.8,4.8,3.5,2.6,2.4,2.5,2.8,3.4,3.9,4.4,4.4,4.0,3.7,3.3,2.8,2.4,2.2,2.1,1.8,0.9,-0.1,-1.0,-1.4,-1.6,-1.8,-1.8,-1.8,-2.0,-2.5,-3.3,-3.8,-3.8,-3.6,-3.4,-3.2,-3.0,-2.6,-2.2,-1.6,-1.2,-1.0,-0.9,-0.7,-0.3,0.1,0.3,0.2,0.0,0.0,0.3,0.9,1.3,1.4,1.5,1.5,1.6,1.6,1.9,2.3,2.7,3.3,3.7,4.3,4.9,5.8,6.8,7.7,8.4,9.2,9.7,10.2,10.5]
 
-Q0=float(os.environ.get('Q0',200)); TAU=float(os.environ.get('TAU',30)); HRS=float(os.environ.get('HRS',96))
+Q0=float(os.environ.get('Q0',200)); FLOW=float(os.environ.get('FLOW',0.0)); SIGTH=float(os.environ.get('SIGTH',0.0)); TAU=float(os.environ.get('TAU',30)); HRS=float(os.environ.get('HRS',96))
 TAG=os.environ.get('TAG','central'); SNAP=os.environ.get('SNAP')=='1'
 
 LAT0,LON0=44.650,20.250; KX=111.32*np.cos(np.radians(LAT0))*1000; KY=111.0*1000
@@ -104,10 +104,10 @@ def grow(s,cls,dx,k):
 T0=2+40/60; DT=60.; N=0
 cap=400000
 X=np.zeros(cap);Y=np.zeros(cap);Z=np.zeros(cap);SY=np.zeros(cap);SZ=np.zeros(cap);M=np.zeros(cap)
-MIX=np.zeros(cap,bool);RES=np.zeros(cap,bool);HM=np.zeros(cap);AGE=np.zeros(cap);KIND=np.zeros(cap,int)  # 0 nor, 1 foc
+MIX=np.zeros(cap,bool);RES=np.zeros(cap,bool);TRAV=np.zeros(cap);HM=np.zeros(cap);AGE=np.zeros(cap);KIND=np.zeros(cap,int)  # 0 nor, 1 foc
 def add(z,sy,sz,m,kind):
     global N
-    RES[N]=False
+    RES[N]=False; TRAV[N]=0
     X[N]=0;Y[N]=0;Z[N]=z;SY[N]=sy;SZ[N]=sz;M[N]=m;KIND[N]=kind;N+=1
 # norul exploziei: 1 t = 1e12 µg
 for z in np.linspace(100,600,6): add(z,150,80,0.25e12/6,0)
@@ -120,10 +120,12 @@ for t_,q_,m_ in zip(times,Qt,mass): RISE.append((t_,q_,m_)+plume_rise(q_,t_))
 fire_i=0
 
 # ---------- grile / ieșiri ----------
-REC={"Obrenovac":(44.655,20.200),"Umka":(44.678,20.310),"Surcin":(44.793,20.280),"Barajevo":(44.578,20.416),
- "Lazarevac":(44.380,20.256),"Ub":(44.456,20.074),"Novi Beograd":(44.805,20.405),"Beograd centru":(44.817,20.457),
- "Mladenovac":(44.437,20.695),"Sabac":(44.756,19.697),"Pancevo":(44.871,20.640),"Smederevo":(44.665,20.928),
- "Vrsac":(45.117,21.303),"Timisoara":(45.757,21.229)}
+REC={  # SEPA air-quality stations (exact coordinates) + reference points
+ "Surcin":(44.7924,20.272734),"Barajevo":(44.58871,20.429121),"Obrenovac Centar":(44.659478,20.204496),
+ "Beograd Obrenovac":(44.6699996,20.1973316),"Obrenovac Usce":(44.629741,20.011135),"Lazarevac":(44.384113,20.265436),
+ "Novi Beograd":(44.803179,20.400152),"Stari grad":(44.82112,20.459113),"Zemun Ugrinovacka":(44.849212,20.377266),
+ "Pancevo":(44.870226,20.648069),"Smederevo":(44.664084,20.926729),
+ "Umka":(44.678,20.310),"Mladenovac":(44.437,20.695),"Timisoara":(45.757,21.229)}
 RXY={k:((v[1]-LON0)*KX,(v[0]-LAT0)*KY) for k,v in REC.items()}
 SG=1000.; SX0,SX1,SY0,SY1=-80e3,160e3,-140e3,100e3
 sgx=np.arange(SX0,SX1,SG)+SG/2; sgy=np.arange(SY0,SY1,SG)+SG/2
@@ -171,7 +173,9 @@ while t<T0+HRS-1e-9:
     while fire_i<len(times) and times[fire_i]<=t+1e-9:
         tt,q,m,dh,F,dth,reg=RISE[fire_i]
         for fz,fm in ((0.6,0.3),(1.0,0.4),(1.3,0.3)):
-            add(10+dh*fz, max(dh/2,20), max(dh/4,10), m*fm, 1)
+            add(10+dh*fz, max(dh/2,20), max(dh/4,10), m*fm*(1-FLOW), 1)
+        if FLOW>0:   # 'cold' smouldering fraction: released low, no buoyant rise
+            add(15., 30., 10., m*FLOW, 1)
         fire_i+=1
     idx=np.arange(N); n=N
     h=blh_at(X[:n],Y[:n],t); pr=pr_at(X[:n],Y[:n],t)
@@ -186,7 +190,7 @@ while t<T0+HRS-1e-9:
         k=len(sp); a_,b_=N,N+k
         if b_>len(X): raise SystemExit('capacitate depășită')
         frac=h[sp]/HM[sp]
-        X[a_:b_]=X[sp];Y[a_:b_]=Y[sp];SY[a_:b_]=SY[sp];AGE[a_:b_]=AGE[sp];KIND[a_:b_]=KIND[sp]
+        X[a_:b_]=X[sp];Y[a_:b_]=Y[sp];TRAV[a_:b_]=TRAV[sp];SY[a_:b_]=SY[sp];AGE[a_:b_]=AGE[sp];KIND[a_:b_]=KIND[sp]
         M[a_:b_]=M[sp]*(1-frac); Z[a_:b_]=0.5*(h[sp]+HM[sp]); SZ[a_:b_]=(HM[sp]-h[sp])/np.sqrt(12)
         MIX[a_:b_]=False; HM[a_:b_]=0; RES[a_:b_]=True
         M[sp]*=frac; HM[sp]=h[sp]
@@ -203,7 +207,9 @@ while t<T0+HRS-1e-9:
     cls=np.where(day,np.where(h>800,'C','D'),np.where(h<150,np.where(ws10<2.5,'F','E'),'D'))
     coupled=MIX[:n]|(Z[:n]<=h)
     cls=np.where(coupled,cls,'E')
-    SY[:n]=np.maximum(grow(SY[:n],cls,dx,0),0.5*AGE[:n])
+    TRAV[:n]+=dx
+    # wind-direction uncertainty / meander: sigma_y >= SIGTH * distance travelled
+    SY[:n]=np.maximum(np.maximum(grow(SY[:n],cls,dx,0),0.5*AGE[:n]),SIGTH*TRAV[:n])
     nm=~MIX[:n]; SZ[:n]=np.where(nm,grow(SZ[:n],cls,dx,1),SZ[:n])
     gf=ground_factor(idx,h)
     dd=M[:n]*(1-np.exp(-VD*gf*DT))
