@@ -19,7 +19,8 @@ An independent numerical simulation of how smoke and pollutants spread through t
 | `src/fetch_sepa.py` | Downloads hourly air-quality data from the Serbian SEPA open-data API |
 | `src/compare_stations.py` | Compares model runs with the station data (timing / pattern check, no inversion) |
 | `data/grid_met.npz` | Regional weather grid used in the published run |
-| `data/sepa_hourly_2026-12-09_to_17.csv`, `data/sepa_stations.csv` | Archived hourly station data (11 SEPA stations, 9–17 Dec 2026) |
+| `data/sepa_hourly_full_2026-12-09_to_17.csv` | Archived hourly station data, **full precision** as served by the API (11 SEPA stations, 9–17 Dec 2026, 16,729 values incl. NOx; snapshot 20261220010611, downloaded 20 Dec 2026) |
+| `data/sepa_hourly_2026-12-09_to_17.csv`, `data/sepa_stations.csv` | Same data, rounded (used by `compare_stations.py`), and station coordinates |
 | `results/` | Outputs of the published (central) run |
 | `media/` | Published video and thumbnail |
 | `make_video.sh` | Full pipeline: model → river → video |
@@ -54,7 +55,7 @@ Result files in `results/`: `receptors_timeseries.csv` (ground concentration eve
 
 ## Station data and comparison with the model
 
-**Data.** These are hourly, preliminary (not validated) measurements from 11 automatic stations of the Serbian Environmental Protection Agency: Surčin, Barajevo, the three Obrenovac stations, Lazarevac, Novi Beograd, Stari grad, Zemun Ugrinovačka, Pančevo and Smederevo. They cover PM10, PM2.5, CO, NO, NO2, SO2 and O3, plus benzene at some stations, from 9 to 17 December 2026. The source is the SEPA open-data API (listed on data.gov.rs), which keeps only the last 30 days, so a copy is archived in `data/`. Values are rounded: µg/m³ to integers, CO to 0.01 mg/m³ and benzene to 0.1 µg/m³. Re-run `src/fetch_sepa.py` before about 8 January 2027 to get full precision. The measurements near the plant by the Belgrade Institute of Public Health (formaldehyde, benzene, acrolein) are not published as data.
+**Data.** These are hourly, preliminary (not validated) measurements from 11 automatic stations of the Serbian Environmental Protection Agency: Surčin, Barajevo, the three Obrenovac stations, Lazarevac, Novi Beograd, Stari grad, Zemun Ugrinovačka, Pančevo and Smederevo. They cover PM10, PM2.5, CO, NO, NO2, SO2 and O3, plus benzene at some stations, from 9 to 17 December 2026. The source is the SEPA open-data API (listed on data.gov.rs), which keeps only the last 30 days, so a copy is archived in `data/`. Two copies are archived: full precision as served by the API (`sepa_hourly_full_…`, downloaded on 20 Dec 2026), and a rounded copy used by the scripts. `src/fetch_sepa.py` downloads the same data again, as long as it is within the API's 30-day window. The measurements near the plant by the Belgrade Institute of Public Health (formaldehyde, benzene, acrolein) are not published as data.
 
 **Comparison** (`src/compare_stations.py`, results in `results/station_comparison.csv`). The observed signal is each station's hourly value minus its 25-hour running median. The test is whether the model puts the plume at a station in the hours when the station rises above its own background. This is a timing check, not an inversion.
 

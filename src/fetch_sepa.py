@@ -5,8 +5,8 @@ Environmental Protection Agency (SEPA) open-data API, for the stations around Ba
 API: https://opendata.kosava.cloud/api/v1/  (listed on data.gov.rs as
 "KVALITET VAZDUHA — satne vrednosti (neverifikovani podaci), poslednjih 30 dana")
 The API keeps only the LAST 30 DAYS, so data for 12–16 Dec 2026 can be downloaded
-only until about 8–10 January 2027. An archived copy (values rounded: µg/m³ to
-integers, CO to 0.01 mg/m³, benzene to 0.1 µg/m³) is in data/sepa_hourly_2026-12-09_to_17.csv.
+only until about 8–10 January 2027. A full-precision copy downloaded on 20 Dec 2026 is in
+data/sepa_hourly_full_2026-12-09_to_17.csv (rounded copy: data/sepa_hourly_2026-12-09_to_17.csv).
 
 Usage:  python src/fetch_sepa.py [FROM] [TO]     e.g. 2026-12-09 2026-12-18
 Writes: data/sepa_hourly_full.csv (full precision), data/sepa_stations_all.csv
