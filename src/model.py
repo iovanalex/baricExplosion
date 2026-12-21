@@ -125,7 +125,9 @@ REC={  # SEPA air-quality stations (exact coordinates) + reference points
  "Beograd Obrenovac":(44.6699996,20.1973316),"Obrenovac Usce":(44.629741,20.011135),"Lazarevac":(44.384113,20.265436),
  "Novi Beograd":(44.803179,20.400152),"Stari grad":(44.82112,20.459113),"Zemun Ugrinovacka":(44.849212,20.377266),
  "Pancevo":(44.870226,20.648069),"Smederevo":(44.664084,20.926729),
- "Umka":(44.678,20.310),"Mladenovac":(44.437,20.695),"Timisoara":(45.757,21.229)}
+ "Umka":(44.678,20.310),"Mladenovac":(44.444047,20.696033),"Timisoara":(45.757,21.229),
+ "Sopot":(44.519807,20.578488),"Veliki Crljeni":(44.475808,20.308914),"Kostolac":(44.71749,21.173399),
+ "Vrsac":(45.114459,21.295725),"Kikinda":(45.821483,20.454008),"Indjija":(45.050172,20.081083)}
 RXY={k:((v[1]-LON0)*KX,(v[0]-LAT0)*KY) for k,v in REC.items()}
 SG=1000.; SX0,SX1,SY0,SY1=-80e3,160e3,-140e3,100e3
 sgx=np.arange(SX0,SX1,SG)+SG/2; sgy=np.arange(SY0,SY1,SG)+SG/2

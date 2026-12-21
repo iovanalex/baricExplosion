@@ -19,7 +19,10 @@ API = 'https://opendata.kosava.cloud/api/v1'
 STATIONS = {85: 'Beograd Surčin', 91: 'Beograd Barajevo', 16: 'Obrenovac Centar',
             53: 'Beograd Obrenovac', 54: 'Beograd Obrenovac Ušće', 55: 'Beograd Lazarevac',
             9: 'Beograd Novi Beograd', 7: 'Beograd Stari grad', 86: 'Beograd Zemun Ugrinovačka',
-            56: 'Pančevo Cara Dušana', 15: 'Smederevo Centar'}
+            56: 'Pančevo Cara Dušana', 15: 'Smederevo Centar',
+            # added 21 Dec 2026: downwind of the explosion cloud (S–SSE) and Banat / Danube stations
+            93: 'Beograd Mladenovac', 94: 'Beograd Sopot', 69: 'Veliki Crljeni', 14: 'Kostolac',
+            73: 'Vršac', 1: 'Kikinda Centar', 103: 'Inđija'}
 FROM = (sys.argv[1] if len(sys.argv) > 1 else '2026-12-09') + 'T00:00:00Z'
 TO = (sys.argv[2] if len(sys.argv) > 2 else '2026-12-18') + 'T00:00:00Z'
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
